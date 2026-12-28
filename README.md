@@ -4,9 +4,19 @@ I'm Harshit, and I'm learning system design with a focus on low-level design (LL
 
 I want to understand what happens between a requirement and a working system. If two people try to book the same seat, which object decides who gets it? What changes when the requests reach two different servers? Each project starts with a question like that and connects the class design to the wider architecture.
 
-[Project map](#project-map) · [Exchange walkthrough](#one-order-two-design-questions) · [Contributing](CONTRIBUTING.md)
+[My Plans](#my-plans) · [Project map](#project-map) · [Exchange walkthrough](#one-order-two-design-questions) · [Contributing](CONTRIBUTING.md)
 
 > **Design phase** · All 20 projects have proposed object models and architectures. The animations illustrate expected behavior. Code, automated tests and live execution traces are planned.
+
+## My Plans
+
+I'm learning system design through Striver's TUF+, and right now I'm spending most of my time on LLD. After each lesson, I want to close my notes, pick a problem from SystemForge and see if I can design a solution on my own.
+
+For example, when I study the State pattern, I'll try it in the [vending machine](12-Vending-Machine/). What should happen if someone presses cancel twice after paying ₹20? I'll write a test for that case and compare the design with a simpler version that uses conditionals. I want to be able to explain which version I'd keep and why.
+
+- **Build one project at a time.** I'll turn the design sketches into working C++ implementations, starting with the [stock exchange matching engine](01-Stock-Exchange/).
+- **Connect LLD to HLD.** Once the engine works locally, I'll explore how to preserve order priority when requests arrive through different servers.
+- **Share what I learn.** I'll document mistakes and design changes in public. Eventually, I want anyone to be able to step through a real execution, see which objects changed and jump to the code behind each step.
 
 ## One order, two design questions
 
