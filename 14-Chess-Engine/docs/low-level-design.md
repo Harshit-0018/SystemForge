@@ -1,7 +1,27 @@
-# Chess Engine · LLD brief
+# Chess Engine · Proposed LLD
 
-Explore the boundary between `Board` and `MoveValidator`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-Can a legal piece movement leave its king in check?
+## Can a legal piece movement leave its king in check?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Apply a candidate move to a temporary board. Reject it if the moving side’s king is attacked. Commit only a legal candidate.
+
+```mermaid
+classDiagram
+    class Game {
+        +tryMove()
+    }
+    class MoveValidator {
+        +isLegal()
+    }
+    class Board {
+        +simulate()
+    }
+    Game --> MoveValidator : consults
+    Game --> Board : prepares
+    MoveValidator ..> Board : inspects
+```
+
+**Acceptance check** · Reject a pinned piece move that exposes the king. Preserve the original board.
+
+[Follow the interaction](../diagrams/)

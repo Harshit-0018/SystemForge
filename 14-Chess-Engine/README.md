@@ -1,10 +1,12 @@
 # Chess Engine
 
-**Planned study** · [All projects](../README.md)
+**Proposed design** · [All projects](../README.md)
 
 ## Can a legal piece movement leave its king in check?
 
 Reject a pinned piece move that exposes the king. Preserve the original board.
+
+![Pinned piece → Try move → King exposed → Move denied](animations/scenario.svg)
 
 | Explore | Design focus |
 |---|---|

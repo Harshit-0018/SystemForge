@@ -1,10 +1,12 @@
 # Parking Lot
 
-**Planned study** · [All projects](../README.md)
+**Proposed design** · [All projects](../README.md)
 
 ## How do we assign the last compatible spot?
 
 Issue two concurrent requests for one spot. Produce only one active ticket.
+
+![One spot → Two arrivals → A gets P7 → B waits](animations/scenario.svg)
 
 | Explore | Design focus |
 |---|---|

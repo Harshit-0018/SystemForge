@@ -1,5 +1,18 @@
-# Ride Matching · HLD brief
+# Ride Matching · Proposed HLD
 
-**Geospatial search**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Geospatial search
+
+```mermaid
+flowchart TD
+    I["Rider and driver apps"] --> S["Offer coordinator"]
+    S --> D[("Assignment ledger")]
+    S --> W["Location index"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · Location search can be stale. Enforce one active assignment per driver in the ledger.
+
+**Expected behavior** · Accept two offers concurrently for one driver. Only one assignment may succeed.

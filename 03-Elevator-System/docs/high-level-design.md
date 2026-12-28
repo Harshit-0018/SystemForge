@@ -1,5 +1,18 @@
-# Elevator System · HLD brief
+# Elevator System · Proposed HLD
 
-**Coordinating multiple cars**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Coordinating multiple cars
+
+```mermaid
+flowchart TD
+    I["Hall buttons"] --> S["Group dispatcher"]
+    S --> D[("Assignment journal")]
+    S --> W["Car controllers"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · A car can enter maintenance after ranking. Reassign on rejection and use a call ID to suppress duplicate stops.
+
+**Expected behavior** · A car in maintenance must be skipped even when it is closest.

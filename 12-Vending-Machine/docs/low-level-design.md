@@ -1,7 +1,26 @@
-# Vending Machine · LLD brief
+# Vending Machine · Proposed LLD
 
-Explore the boundary between `Selection` and `Credit`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-When should the machine return credit?
+## When should the machine return credit?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Only a funded selection can transition to refund pending. Record the refund amount before clearing the selection.
+
+```mermaid
+classDiagram
+    class Machine {
+        +cancel()
+    }
+    class Selection {
+        +clear()
+    }
+    class Credit {
+        +refund()
+    }
+    Machine --> Selection : clears
+    Machine --> Credit : uses
+```
+
+**Acceptance check** · Cancel a funded selection before dispensing. Refund once and keep stock unchanged.
+
+[Follow the interaction](../diagrams/)

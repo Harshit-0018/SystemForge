@@ -1,10 +1,12 @@
 # Library Management
 
-**Planned study** · [All projects](../README.md)
+**Proposed design** · [All projects](../README.md)
 
 ## Is availability tracked per title or per copy?
 
 Lend one of two copies. The second stays available.
+
+![Two copies → Borrow C1 → C1 on loan → C2 available](animations/scenario.svg)
 
 | Explore | Design focus |
 |---|---|

@@ -1,5 +1,18 @@
-# Parking Lot · HLD brief
+# Parking Lot · Proposed HLD
 
-**Inventory consistency**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Inventory consistency
+
+```mermaid
+flowchart TD
+    I["Entry and exit gates"] --> S["Parking service"]
+    S --> D[("Spot and ticket ledger")]
+    S --> W["Availability display"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · Two gates may show the same last space. A conditional write selects the winner. Refresh the losing gate before retrying.
+
+**Expected behavior** · Issue two concurrent requests for one spot. Produce only one active ticket.

@@ -1,7 +1,27 @@
-# Elevator System · LLD brief
+# Elevator System · Proposed LLD
 
-Explore the boundary between `Car` and `Dispatcher`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-Which car should take a hall call?
+## Which car should take a hall call?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+The dispatcher ranks eligible cars by direction and distance. Each car checks its own mode before accepting a stop.
+
+```mermaid
+classDiagram
+    class GroupController {
+        +assign()
+    }
+    class Dispatcher {
+        +rank()
+    }
+    class Car {
+        +acceptStop()
+    }
+    GroupController --> Dispatcher : ranks
+    GroupController --> Car : uses
+    Dispatcher ..> Car : checks mode
+```
+
+**Acceptance check** · A car in maintenance must be skipped even when it is closest.
+
+[Follow the interaction](../diagrams/)

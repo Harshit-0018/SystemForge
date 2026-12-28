@@ -1,7 +1,24 @@
-# API Gateway · LLD brief
+# API Gateway · Proposed LLD
 
-Explore the boundary between `Route` and `CircuitBreaker`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-Can one unhealthy service slow down unrelated routes?
+## Can one unhealthy service slow down unrelated routes?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Resolve the upstream first and check only its breaker. Permit limited probes after cooldown.
+
+```mermaid
+classDiagram
+    class Gateway {
+        +forward()
+    }
+    class Route {
+        +resolve()
+    }
+    class CircuitBreaker {
+        +allow()
+    }
+    Gateway --> Route : uses
+    Gateway --> CircuitBreaker : uses
+```
+
+**Acceptance check** · Open the breaker for one upstream. Keep a healthy route available.

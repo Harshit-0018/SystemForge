@@ -1,7 +1,24 @@
-# URL Shortener · LLD brief
+# URL Shortener · Proposed LLD
 
-Explore the boundary between `ShortLink` and `AliasRegistry`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-What happens when two links request the same alias?
+## What happens when two links request the same alias?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Reserve an alias once and preserve its target on conflict. A lookup must respect expiration.
+
+```mermaid
+classDiagram
+    class LinkService {
+        +create()
+    }
+    class AliasRegistry {
+        +reserve()
+    }
+    class ShortLink {
+        +resolve()
+    }
+    LinkService --> AliasRegistry : uses
+    LinkService --> ShortLink : uses
+```
+
+**Acceptance check** · Reserve a custom alias twice for different targets. Preserve the first mapping.

@@ -25,3 +25,27 @@ The sequencer assigns priority. Client timestamps cannot settle ties across gate
 Suppose the writer emits the first fill and stops before the second. Recover from a known position, replay commands in order and compare the result with a clean run. Give each fill a stable identity derived from symbol, command sequence and fill index so downstream views can ignore duplicates.
 
 Before distributing the engine, decide how to fence a stale writer and when a submission can be acknowledged. Replay alone does not resolve either question.
+
+## Proposed trading platform
+
+This wider view adds intake, risk checks and consumers to the matching design. The exchange exercise ends at the fill event. The rest is a possible extension for studying distributed systems.
+
+```mermaid
+flowchart TD
+    T["Trading clients"] --> L["Load balancer"]
+    L --> A["API gateway"]
+    A --> O["Order service"]
+    O --> R["Risk checks and reservations"]
+    R --> M["Sequenced matching engine"]
+    M --> E["Fill event stream"]
+    E --> P["Portfolio projection"]
+    E --> D["Market data"]
+    E --> S["Settlement worker"]
+    P --> DB[("PostgreSQL")]
+    S --> DB
+    D --> C[("Redis cache")]
+    D --> W["WebSocket fan-out"]
+    W --> T
+```
+
+Market data may lag behind the book. It must never decide whether an order can trade. Each consumer tracks its own progress so a slow client cannot hold up matching.

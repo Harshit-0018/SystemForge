@@ -1,5 +1,18 @@
-# Notification System · HLD brief
+# Notification System · Proposed HLD
 
-**Queue fan-out**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Queue fan-out
+
+```mermaid
+flowchart TD
+    I["Event producer"] --> S["Delivery coordinator"]
+    S --> D[("Per-channel delivery log")]
+    S --> W["Channel workers"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · A worker can lose an acknowledgement. Pass a stable delivery ID to providers that support deduplication.
+
+**Expected behavior** · Deliver email and fail SMS. Retry SMS alone.

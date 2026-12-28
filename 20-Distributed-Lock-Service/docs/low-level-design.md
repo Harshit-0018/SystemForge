@@ -1,7 +1,24 @@
-# Distributed Lock Service · LLD brief
+# Distributed Lock Service · Proposed LLD
 
-Explore the boundary between `Lease` and `FencingToken`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-Can a paused owner overwrite newer work?
+## Can a paused owner overwrite newer work?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+A fresh grant receives a strictly increasing token. Renewal requires the current owner and a live lease.
+
+```mermaid
+classDiagram
+    class LockService {
+        +acquire()
+    }
+    class Lease {
+        +renew()
+    }
+    class FencingToken {
+        +compare()
+    }
+    LockService --> Lease : uses
+    LockService --> FencingToken : uses
+```
+
+**Acceptance check** · Grant a new lease after expiry. Reject writes using an older fencing token.

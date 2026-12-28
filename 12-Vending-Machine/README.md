@@ -1,10 +1,12 @@
 # Vending Machine
 
-**Planned study** · [All projects](../README.md)
+**Proposed design** · [All projects](../README.md)
 
 ## When should the machine return credit?
 
 Cancel a funded selection before dispensing. Refund once and keep stock unchanged.
+
+![₹20 paid → Cancel → ₹20 returned → Stock intact](animations/scenario.svg)
 
 | Explore | Design focus |
 |---|---|

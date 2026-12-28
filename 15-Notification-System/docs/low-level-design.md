@@ -1,7 +1,24 @@
-# Notification System · LLD brief
+# Notification System · Proposed LLD
 
-Explore the boundary between `Delivery` and `Channel`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-How should a failed channel retry?
+## How should a failed channel retry?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Track each recipient and channel separately. Retry only a failed delivery with its original key.
+
+```mermaid
+classDiagram
+    class Notifier {
+        +send()
+    }
+    class Delivery {
+        +retry()
+    }
+    class Channel {
+        +dispatch()
+    }
+    Notifier --> Delivery : uses
+    Notifier --> Channel : uses
+```
+
+**Acceptance check** · Deliver email and fail SMS. Retry SMS alone.

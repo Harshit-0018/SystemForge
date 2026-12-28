@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 218" width="1040" height="218" role="img" aria-labelledby="title">
+<title id="title">Library Management • Two copies → Borrow C1 → C1 on loan → C2 available</title>
+<style>
+text{font-family:Arial,sans-serif;fill:#eef4ff}
+.step{opacity:0}
+@media (prefers-reduced-motion:reduce){.runner{display:none}}
+@media (prefers-reduced-motion:no-preference){
+.step{animation:active 8s linear infinite}
+.runner{animation:move 8s ease-in-out infinite}
+@keyframes active{0%,21%{opacity:1}25%,100%{opacity:0}}
+@keyframes move{0%,20%{transform:translateX(0)}25%,45%{transform:translateX(246px)}50%,70%{transform:translateX(492px)}75%,95%{transform:translateX(738px)}96%,99%{opacity:0}100%{transform:translateX(0)}}
+}
+</style>
+<rect width="1040" height="218" rx="20" fill="#0c1528"/>
+<text x="38" y="42" font-size="20" font-weight="bold">Library Management</text>
+<text x="1000" y="42" text-anchor="end" font-size="15" letter-spacing="3" style="fill:#a3b8d9">DESIGN REPLAY</text>
+<path d="M151 94H889" stroke="#354764" stroke-width="4"/>
+<g transform="translate(151 94)" text-anchor="middle">
+<circle r="19" fill="#111f36" stroke="#64d5ff" stroke-width="2"/>
+<text y="6" font-size="17" font-weight="bold">1</text>
+<rect x="-114" y="39" width="228" height="57" rx="12" fill="#64d5ff" fill-opacity=".09"/>
+<rect class="step" style="animation-delay:0s" x="-114" y="39" width="228" height="57" rx="12" fill="#64d5ff" fill-opacity=".14" stroke="#64d5ff" stroke-width="2"/>
+<text y="75" font-size="22" font-weight="bold" style="fill:#64d5ff">Two copies</text>
+</g>
+<g transform="translate(397 94)" text-anchor="middle">
+<circle r="19" fill="#111f36" stroke="#adabff" stroke-width="2"/>
+<text y="6" font-size="17" font-weight="bold">2</text>
+<rect x="-114" y="39" width="228" height="57" rx="12" fill="#adabff" fill-opacity=".09"/>
+<rect class="step" style="animation-delay:2s" x="-114" y="39" width="228" height="57" rx="12" fill="#adabff" fill-opacity=".14" stroke="#adabff" stroke-width="2"/>
+<text y="75" font-size="22" font-weight="bold" style="fill:#adabff">Borrow C1</text>
+</g>
+<g transform="translate(643 94)" text-anchor="middle">
+<circle r="19" fill="#111f36" stroke="#ffc46c" stroke-width="2"/>
+<text y="6" font-size="17" font-weight="bold">3</text>
+<rect x="-114" y="39" width="228" height="57" rx="12" fill="#ffc46c" fill-opacity=".09"/>
+<rect class="step" style="animation-delay:4s" x="-114" y="39" width="228" height="57" rx="12" fill="#ffc46c" fill-opacity=".14" stroke="#ffc46c" stroke-width="2"/>
+<text y="75" font-size="22" font-weight="bold" style="fill:#ffc46c">C1 on loan</text>
+</g>
+<g transform="translate(889 94)" text-anchor="middle">
+<circle r="19" fill="#111f36" stroke="#52e2b3" stroke-width="2"/>
+<text y="6" font-size="17" font-weight="bold">4</text>
+<rect x="-114" y="39" width="228" height="57" rx="12" fill="#52e2b3" fill-opacity=".09"/>
+<rect class="step" style="animation-delay:6s" x="-114" y="39" width="228" height="57" rx="12" fill="#52e2b3" fill-opacity=".14" stroke="#52e2b3" stroke-width="2"/>
+<text y="75" font-size="22" font-weight="bold" style="fill:#52e2b3">C2 available</text>
+</g>
+<circle class="runner" cx="151" cy="94" r="27" stroke="#f4f8ff" stroke-width="2" fill="none"/>
+</svg>

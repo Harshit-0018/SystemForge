@@ -1,5 +1,18 @@
-# Logging Framework · HLD brief
+# Logging Framework · Proposed HLD
 
-**Backpressure**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Backpressure
+
+```mermaid
+flowchart TD
+    I["Application threads"] --> S["Bounded queue"]
+    S --> D[("Dropped record counter")]
+    S --> W["Sink worker"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · Expose the counter independently of the congested sink. A crash can lose buffered records.
+
+**Expected behavior** · Fill a bounded queue under a drop-newest policy. Count each discarded record.

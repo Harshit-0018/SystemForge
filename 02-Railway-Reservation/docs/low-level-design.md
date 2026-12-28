@@ -1,7 +1,24 @@
-# Railway Reservation · LLD brief
+# Railway Reservation · Proposed LLD
 
-Explore the boundary between `Journey` and `SeatHold`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-Can two passengers share a seat on different legs?
+## Can two passengers share a seat on different legs?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Lock the affected legs in route order. A half-open interval excludes the arrival station, so adjacent trips can share a seat.
+
+```mermaid
+classDiagram
+    class BookingService {
+        +reserve()
+    }
+    class Journey {
+        +overlaps()
+    }
+    class SeatHold {
+        +confirm()
+    }
+    BookingService --> Journey : uses
+    BookingService --> SeatHold : uses
+```
+
+**Acceptance check** · Accept A–B and B–C on one seat. Reject an overlapping A–C booking.

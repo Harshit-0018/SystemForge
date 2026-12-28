@@ -1,5 +1,18 @@
-# Distributed Cache · HLD brief
+# Distributed Cache · Proposed HLD
 
-**Partitioning and replication**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Partitioning and replication
+
+```mermaid
+flowchart TD
+    I["Cache clients"] --> S["Hash ring router"]
+    S --> D[("Primary cache shard")]
+    S --> W["Replica shard"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · Publish a ring version during migration. Check the previous owner on a miss until transfer completes.
+
+**Expected behavior** · Add one node to a consistent hash ring and check that keys outside its new range stay put.

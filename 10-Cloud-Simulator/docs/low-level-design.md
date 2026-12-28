@@ -1,7 +1,24 @@
-# Cloud Simulator · LLD brief
+# Cloud Simulator · Proposed LLD
 
-Explore the boundary between `Node` and `ScalingPolicy`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-How do we avoid unnecessary scaling?
+## How do we avoid unnecessary scaling?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Update utilization on virtual ticks. Reset the scale-out timer when load falls below threshold.
+
+```mermaid
+classDiagram
+    class Simulator {
+        +advance()
+    }
+    class ScalingPolicy {
+        +evaluate()
+    }
+    class Node {
+        +applyLoad()
+    }
+    Simulator --> ScalingPolicy : uses
+    Simulator --> Node : uses
+```
+
+**Acceptance check** · Simulate a brief load spike shorter than the scale-out window. Keep capacity unchanged.

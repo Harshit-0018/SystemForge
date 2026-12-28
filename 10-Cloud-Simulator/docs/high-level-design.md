@@ -1,5 +1,18 @@
-# Cloud Simulator · HLD brief
+# Cloud Simulator · Proposed HLD
 
-**Autoscaling**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Autoscaling
+
+```mermaid
+flowchart TD
+    I["Scenario editor"] --> S["Simulation clock"]
+    S --> D[("Ordered event queue")]
+    S --> W["Metrics view"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · Tie-break simultaneous events by sequence number. Replaying the same seed should reproduce the same graph.
+
+**Expected behavior** · Simulate a brief load spike shorter than the scale-out window. Keep capacity unchanged.

@@ -6,6 +6,8 @@
 
 An earlier sell order for 60 and a later one for 40 meet a buy for 75. Fill 60 then 15.
 
+![Buyer requests 75 shares. Sellers fill 60 and 15, leaving 25 for sale.](animations/scenario.svg)
+
 | Explore | Design focus |
 |---|---|
 | [Requirements](docs/requirements.md) | Rules and acceptance criteria |

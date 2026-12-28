@@ -1,5 +1,18 @@
-# Distributed Lock Service · HLD brief
+# Distributed Lock Service · Proposed HLD
 
-**Coordination under failure**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Coordination under failure
+
+```mermaid
+flowchart TD
+    I["Lock clients"] --> S["Lease coordinator"]
+    S --> D[("Ordered lease ledger")]
+    S --> W["Protected resource"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · The resource must reject tokens below the highest accepted one, even if a paused client resumes.
+
+**Expected behavior** · Grant a new lease after expiry. Reject writes using an older fencing token.

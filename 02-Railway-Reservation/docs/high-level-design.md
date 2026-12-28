@@ -1,5 +1,18 @@
-# Railway Reservation · HLD brief
+# Railway Reservation · Proposed HLD
 
-**Transactional reservations**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Transactional reservations
+
+```mermaid
+flowchart TD
+    I["Booking API"] --> S["Seat inventory by train and date"]
+    S --> D[("Hold and segment ledger")]
+    S --> W["Expiry worker"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · Recheck the expiry and hold owner inside the confirmation transaction.
+
+**Expected behavior** · Accept A–B and B–C on one seat. Reject an overlapping A–C booking.

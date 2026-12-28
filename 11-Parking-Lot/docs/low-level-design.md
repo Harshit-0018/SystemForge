@@ -1,7 +1,27 @@
-# Parking Lot · LLD brief
+# Parking Lot · Proposed LLD
 
-Explore the boundary between `Spot` and `ParkingTicket`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-How do we assign the last compatible spot?
+## How do we assign the last compatible spot?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Choose a compatible spot, then claim it and issue one ticket atomically. Closing the ticket releases that same spot.
+
+```mermaid
+classDiagram
+    class ParkingService {
+        +admit()
+    }
+    class Spot {
+        +claim()
+    }
+    class ParkingTicket {
+        +close()
+    }
+    ParkingService --> Spot : reserves
+    ParkingService --> ParkingTicket : uses
+    ParkingTicket --> Spot : identifies
+```
+
+**Acceptance check** · Issue two concurrent requests for one spot. Produce only one active ticket.
+
+[Follow the interaction](../diagrams/)

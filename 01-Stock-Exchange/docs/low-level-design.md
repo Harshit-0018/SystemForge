@@ -43,3 +43,16 @@ The engine compares the incoming limit with the best opposite price. If they cro
 **Invariant** · For each accepted order, original quantity equals filled quantity plus remaining quantity in this model. After matching, no bid may equal or exceed the best ask.
 
 An ordered map per side makes a price level easy to find in logarithmic time. A queue preserves ties without sorting again. Arbitrary cancellation would make a plain queue inconvenient, so revisit that choice when cancellations enter scope.
+
+## Where patterns could help
+
+| Responsibility | Candidate design | When to add it |
+|---|---|---|
+| Validate and construct orders | OrderFactory | Market and limit orders require different fields |
+| Allocate fills | MatchingStrategy | A second allocation policy needs comparison with price-time priority |
+| Manage lifecycle | OrderState | Cancellation and partial fills create invalid transitions |
+| Notify subscribers | MarketDataPublisher using Observer | More than one view consumes a fill |
+| Persist orders | OrderRepository | A second storage implementation is useful for recovery tests |
+| Represent requests | OrderCommand | Replay must distinguish submission, amendment and cancellation |
+
+Keep the first version focused on the queue. Extract an interface when its alternatives can be tested against the same examples.

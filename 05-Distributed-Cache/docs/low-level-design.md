@@ -1,7 +1,24 @@
-# Distributed Cache · LLD brief
+# Distributed Cache · Proposed LLD
 
-Explore the boundary between `CacheEntry` and `EvictionPolicy`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-Which keys move when a node joins?
+## Which keys move when a node joins?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Discard expired entries before choosing a live victim. Keep eviction independent of how keys map to shards.
+
+```mermaid
+classDiagram
+    class CacheShard {
+        +put()
+    }
+    class EvictionPolicy {
+        +victim()
+    }
+    class CacheEntry {
+        +expired()
+    }
+    CacheShard --> EvictionPolicy : uses
+    CacheShard --> CacheEntry : uses
+```
+
+**Acceptance check** · Add one node to a consistent hash ring and check that keys outside its new range stay put.

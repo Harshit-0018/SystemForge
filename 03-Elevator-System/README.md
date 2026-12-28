@@ -1,10 +1,12 @@
 # Elevator System
 
-**Planned study** · [All projects](../README.md)
+**Proposed design** · [All projects](../README.md)
 
 ## Which car should take a hall call?
 
 A car in maintenance must be skipped even when it is closest.
+
+![Hall call → A offline → B selected → Stop queued](animations/scenario.svg)
 
 | Explore | Design focus |
 |---|---|

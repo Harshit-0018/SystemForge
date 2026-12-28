@@ -4,26 +4,256 @@ I'm Harshit Singh, and I'm learning system design with a focus on low-level desi
 
 I want to understand what happens between a requirement and a working system. If two people try to book the same seat, which object decides who gets it? What changes when the requests reach two different servers? Each project starts with a question like that and connects the class design to the wider architecture.
 
-**Start here** · [Stock exchange walkthrough](01-Stock-Exchange/) · [Project map](#project-map) · [Contributing](CONTRIBUTING.md)
+[Project map](#project-map) · [Exchange walkthrough](#one-order-two-design-questions) · [Contributing](CONTRIBUTING.md)
 
-> **Design phase** · The 20 project folders contain plans and example scenarios. The diagrams describe proposed behavior. Implementations, automated tests, animations and the interactive playground are still ahead.
+> **Design phase** · All 20 projects have proposed object models and architectures. The animations illustrate expected behavior. Code, automated tests and live execution traces are planned.
 
 ## One order, two design questions
 
-Imagine a buyer wants 75 shares at ₹500. Two sellers are already waiting at that price. The first has 60 shares and the second has 40.
+![Buy 75 at ₹500. The first seller fills 60, the second fills 15 and has 25 left.](01-Stock-Exchange/animations/scenario.svg)
+
+Two sellers offer 60 and 40 shares at ₹500, in that order. A buyer wants 75. The first seller fills 60, leaving 15 for the second seller to fill. The second seller keeps the remaining 25 shares at the front of the queue.
+
+### Low-level design
+
+**Which object preserves priority?** Each price level owns a queue. The matching engine always takes the oldest order at the best eligible price. [Read the matching rules](01-Stock-Exchange/docs/low-level-design.md).
+
+```mermaid
+classDiagram
+    class MatchingEngine {
+        +submit(order)
+    }
+    class OrderBook {
+        +bestOpposite(side)
+        +rest(order)
+        +removeEmptyLevel()
+    }
+    class PriceLevel {
+        +front()
+        +enqueue(order)
+        +removeFilled()
+    }
+    class Order {
+        id
+        side
+        limitTicks
+        remaining
+        sequence
+    }
+    class Fill {
+        makerId
+        takerId
+        quantity
+        priceTicks
+    }
+    MatchingEngine --> OrderBook : updates
+    OrderBook "1" *-- "*" PriceLevel
+    PriceLevel "1" *-- "*" Order
+    MatchingEngine ..> Fill : emits
+```
+
+### High-level design
+
+**What if orders reach different gateways?** A sequencer orders commands for each symbol. One writer applies them to the book. [Explore failure recovery](01-Stock-Exchange/docs/high-level-design.md) or [trace both fills](01-Stock-Exchange/diagrams/).
 
 ```mermaid
 flowchart TD
-    A["Buy 75 at ₹500"] --> B{"Best ask within limit?"}
-    B -->|Yes| C["Fill 60 from the first seller"]
-    C --> D["Fill 15 from the second seller"]
-    D --> E["Buyer filled · 25 still for sale"]
-    B -->|No| F["Rest the unfilled buy order"]
+    A["Gateway A"] --> S["Sequence commands by symbol"]
+    B["Gateway B"] --> S
+    S --> L[("Ordered command log")]
+    L --> M["Single active writer per symbol"]
+    M --> O["In-memory order book"]
+    M --> E["Fill events"]
+    E --> V["Market data view"]
+    E --> H["Trade history"]
+    L -.-> R["Replay after restart"]
+    R -.-> M
 ```
 
-**Low-level design** asks how to preserve arrival order at the same price. My [first sketch](01-Stock-Exchange/docs/low-level-design.md) gives each price its own queue.
+<details>
+<summary>Explore the wider trading platform from risk checks to settlement</summary>
 
-**High-level design (HLD)** asks how two servers agree on which order arrived first. My [architecture proposal](01-Stock-Exchange/docs/high-level-design.md) gives each symbol one ordered stream of commands.
+This wider view adds intake, risk checks and consumers to the matching design. The exchange exercise ends at the fill event. The rest is a possible extension for studying distributed systems.
+
+```mermaid
+flowchart TD
+    T["Trading clients"] --> L["Load balancer"]
+    L --> A["API gateway"]
+    A --> O["Order service"]
+    O --> R["Risk checks and reservations"]
+    R --> M["Sequenced matching engine"]
+    M --> E["Fill event stream"]
+    E --> P["Portfolio projection"]
+    E --> D["Market data"]
+    E --> S["Settlement worker"]
+    P --> DB[("PostgreSQL")]
+    S --> DB
+    D --> C[("Redis cache")]
+    D --> W["WebSocket fan-out"]
+    W --> T
+```
+
+Market data may lag behind the book. It must never decide whether an order can trade. Each consumer tracks its own progress so a slow client cannot hold up matching.
+
+</details>
+
+## Project map
+
+Start with Level 1 for class design. The folder numbers stay fixed as the learning order evolves.
+
+### Level 1 — Object-Oriented Design
+
+| Project | Object interaction | Design views |
+|---|---|---|
+| [Parking Lot](11-Parking-Lot/) | [Two cars request one spot](11-Parking-Lot/diagrams/) | [LLD](11-Parking-Lot/docs/low-level-design.md) · [HLD](11-Parking-Lot/docs/high-level-design.md) |
+| [Elevator System](03-Elevator-System/) | [Car A enters maintenance](03-Elevator-System/diagrams/) | [LLD](03-Elevator-System/docs/low-level-design.md) · [HLD](03-Elevator-System/docs/high-level-design.md) |
+| [Vending Machine](12-Vending-Machine/) | [Cancel a funded selection](12-Vending-Machine/diagrams/) | [LLD](12-Vending-Machine/docs/low-level-design.md) · [HLD](12-Vending-Machine/docs/high-level-design.md) |
+| [Library Management](13-Library-Management/) | [Check out copy C1](13-Library-Management/diagrams/) | [LLD](13-Library-Management/docs/low-level-design.md) · [HLD](13-Library-Management/docs/high-level-design.md) |
+| [Chess Engine](14-Chess-Engine/) | [Move a pinned piece](14-Chess-Engine/diagrams/) | [LLD](14-Chess-Engine/docs/low-level-design.md) · [HLD](14-Chess-Engine/docs/high-level-design.md) |
+
+<details>
+<summary>Watch all five object interactions and explore their class diagrams</summary>
+
+#### Parking Lot
+
+![One spot → Two arrivals → A gets P7 → B waits](11-Parking-Lot/animations/scenario.svg)
+
+Issue two concurrent requests for one spot. Produce only one active ticket.
+
+```mermaid
+classDiagram
+    class ParkingService {
+        +admit()
+    }
+    class Spot {
+        +claim()
+    }
+    class ParkingTicket {
+        +close()
+    }
+    ParkingService --> Spot : reserves
+    ParkingService --> ParkingTicket : uses
+    ParkingTicket --> Spot : identifies
+```
+
+#### Elevator System
+
+![Hall call → A offline → B selected → Stop queued](03-Elevator-System/animations/scenario.svg)
+
+A car in maintenance must be skipped even when it is closest.
+
+```mermaid
+classDiagram
+    class GroupController {
+        +assign()
+    }
+    class Dispatcher {
+        +rank()
+    }
+    class Car {
+        +acceptStop()
+    }
+    GroupController --> Dispatcher : ranks
+    GroupController --> Car : uses
+    Dispatcher ..> Car : checks mode
+```
+
+#### Vending Machine
+
+![₹20 paid → Cancel → ₹20 returned → Stock intact](12-Vending-Machine/animations/scenario.svg)
+
+Cancel a funded selection before dispensing. Refund once and keep stock unchanged.
+
+```mermaid
+classDiagram
+    class Machine {
+        +cancel()
+    }
+    class Selection {
+        +clear()
+    }
+    class Credit {
+        +refund()
+    }
+    Machine --> Selection : clears
+    Machine --> Credit : uses
+```
+
+#### Library Management
+
+![Two copies → Borrow C1 → C1 on loan → C2 available](13-Library-Management/animations/scenario.svg)
+
+Lend one of two copies. The second stays available.
+
+```mermaid
+classDiagram
+    class Circulation {
+        +checkout()
+    }
+    class BookCopy {
+        +markLoaned()
+    }
+    class Loan {
+        +returnCopy()
+    }
+    Circulation --> BookCopy : updates
+    Circulation --> Loan : uses
+    Loan --> BookCopy : identifies
+```
+
+#### Chess Engine
+
+![Pinned piece → Try move → King exposed → Move denied](14-Chess-Engine/animations/scenario.svg)
+
+Reject a pinned piece move that exposes the king. Preserve the original board.
+
+```mermaid
+classDiagram
+    class Game {
+        +tryMove()
+    }
+    class MoveValidator {
+        +isLegal()
+    }
+    class Board {
+        +simulate()
+    }
+    Game --> MoveValidator : consults
+    Game --> Board : prepares
+    MoveValidator ..> Board : inspects
+```
+
+</details>
+
+### Level 2 — Backend Engineering
+
+| Project | Design question | Design views |
+|---|---|---|
+| [URL Shortener](08-URL-Shortener/) | What happens when two links request the same alias? | [LLD](08-URL-Shortener/docs/low-level-design.md) · [HLD](08-URL-Shortener/docs/high-level-design.md) |
+| [Rate Limiter](04-Rate-Limiter/) | What happens when a burst empties the bucket? | [LLD](04-Rate-Limiter/docs/low-level-design.md) · [HLD](04-Rate-Limiter/docs/high-level-design.md) |
+| [Notification System](15-Notification-System/) | How should a failed channel retry? | [LLD](15-Notification-System/docs/low-level-design.md) · [HLD](15-Notification-System/docs/high-level-design.md) |
+| [Task Scheduler](09-Task-Scheduler/) | Who runs a job after a worker stops responding? | [LLD](09-Task-Scheduler/docs/low-level-design.md) · [HLD](09-Task-Scheduler/docs/high-level-design.md) |
+| [Logging Framework](16-Logging-Framework/) | What happens when a sink falls behind? | [LLD](16-Logging-Framework/docs/low-level-design.md) · [HLD](16-Logging-Framework/docs/high-level-design.md) |
+
+### Level 3 — Real-World Systems
+
+| Project | Design question | Design views |
+|---|---|---|
+| [Stock Exchange](01-Stock-Exchange/) | Two sellers offer the same price. Who gets filled first? | [LLD](01-Stock-Exchange/docs/low-level-design.md) · [HLD](01-Stock-Exchange/docs/high-level-design.md) |
+| [Railway Reservation](02-Railway-Reservation/) | Can two passengers share a seat on different legs? | [LLD](02-Railway-Reservation/docs/low-level-design.md) · [HLD](02-Railway-Reservation/docs/high-level-design.md) |
+| [Ride Matching](06-Ride-Matching/) | Can two riders claim the same driver? | [LLD](06-Ride-Matching/docs/low-level-design.md) · [HLD](06-Ride-Matching/docs/high-level-design.md) |
+| [Payment Gateway](07-Payment-Gateway/) | What if the client retries after a timeout? | [LLD](07-Payment-Gateway/docs/low-level-design.md) · [HLD](07-Payment-Gateway/docs/high-level-design.md) |
+
+### Level 4 — Distributed Systems
+
+| Project | Design question | Design views |
+|---|---|---|
+| [Distributed Cache](05-Distributed-Cache/) | Which keys move when a node joins? | [LLD](05-Distributed-Cache/docs/low-level-design.md) · [HLD](05-Distributed-Cache/docs/high-level-design.md) |
+| [Distributed Message Queue](17-Distributed-Message-Queue/) | What happens after a crash before acknowledgement? | [LLD](17-Distributed-Message-Queue/docs/low-level-design.md) · [HLD](17-Distributed-Message-Queue/docs/high-level-design.md) |
+| [Distributed File Storage](18-Distributed-File-Storage/) | Can a reader recover a missing chunk? | [LLD](18-Distributed-File-Storage/docs/low-level-design.md) · [HLD](18-Distributed-File-Storage/docs/high-level-design.md) |
+| [API Gateway](19-API-Gateway/) | Can one unhealthy service slow down unrelated routes? | [LLD](19-API-Gateway/docs/low-level-design.md) · [HLD](19-API-Gateway/docs/high-level-design.md) |
+| [Cloud Simulator](10-Cloud-Simulator/) | How do we avoid unnecessary scaling? | [LLD](10-Cloud-Simulator/docs/low-level-design.md) · [HLD](10-Cloud-Simulator/docs/high-level-design.md) |
+| [Distributed Lock Service](20-Distributed-Lock-Service/) | Can a paused owner overwrite newer work? | [LLD](20-Distributed-Lock-Service/docs/low-level-design.md) · [HLD](20-Distributed-Lock-Service/docs/high-level-design.md) |
 
 ## How I'll build each project
 
@@ -40,33 +270,6 @@ flowchart TD
 ```
 
 I want readers to be able to pause an animation, see the state change and jump to the exact code that caused it. The [visualization plan](website/README.md) explains how I'll connect those views.
-
-## Project map
-
-Folder numbers are stable links. I'll start with the exchange and choose the next project as I learn.
-
-| Project | LLD focus | HLD question or topic |
-|---|---|---|
-| [1. Stock Exchange](01-Stock-Exchange/) | OrderBook, MatchingEngine | Sequencing by symbol |
-| [2. Railway Reservation](02-Railway-Reservation/) | Journey, SeatHold | Transactional reservations |
-| [3. Elevator System](03-Elevator-System/) | Car, Dispatcher | Coordinating multiple cars |
-| [4. Rate Limiter](04-Rate-Limiter/) | TokenBucket, Clock | Shared quotas |
-| [5. Distributed Cache](05-Distributed-Cache/) | CacheEntry, EvictionPolicy | Partitioning and replication |
-| [6. Ride Matching](06-Ride-Matching/) | Driver, RideOffer | Geospatial search |
-| [7. Payment Gateway](07-Payment-Gateway/) | Payment, Attempt | Idempotent retries |
-| [8. URL Shortener](08-URL-Shortener/) | ShortLink, AliasRegistry | Read caching |
-| [9. Task Scheduler](09-Task-Scheduler/) | Job, RetryPolicy | Worker leases |
-| [10. Cloud Simulator](10-Cloud-Simulator/) | Node, ScalingPolicy | Autoscaling |
-| [11. Parking Lot](11-Parking-Lot/) | Spot, ParkingTicket | Inventory consistency |
-| [12. Vending Machine](12-Vending-Machine/) | Selection, Credit | Inventory reconciliation |
-| [13. Library Management](13-Library-Management/) | BookCopy, Loan | Catalog and circulation |
-| [14. Chess Engine](14-Chess-Engine/) | Board, MoveValidator | Authoritative game state |
-| [15. Notification System](15-Notification-System/) | Delivery, Channel | Queue fan-out |
-| [16. Logging Framework](16-Logging-Framework/) | LogRecord, Sink | Backpressure |
-| [17. Distributed Message Queue](17-Distributed-Message-Queue/) | Partition, ConsumerOffset | Consumer recovery |
-| [18. Distributed File Storage](18-Distributed-File-Storage/) | Chunk, Manifest | Replica recovery |
-| [19. API Gateway](19-API-Gateway/) | Route, CircuitBreaker | Service isolation |
-| [20. Distributed Lock Service](20-Distributed-Lock-Service/) | Lease, FencingToken | Coordination under failure |
 
 ## Inside a project
 

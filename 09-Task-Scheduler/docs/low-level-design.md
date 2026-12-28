@@ -1,7 +1,24 @@
-# Task Scheduler · LLD brief
+# Task Scheduler · Proposed LLD
 
-Explore the boundary between `Job` and `RetryPolicy`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-Who runs a job after a worker stops responding?
+## Who runs a job after a worker stops responding?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+A claim advances the lease epoch. Accept completion only from the current epoch.
+
+```mermaid
+classDiagram
+    class Scheduler {
+        +dispatch()
+    }
+    class Job {
+        +claim()
+    }
+    class RetryPolicy {
+        +nextDelay()
+    }
+    Scheduler --> Job : uses
+    Scheduler --> RetryPolicy : uses
+```
+
+**Acceptance check** · Expire a lease and reassign the job. Reject completion from the stale worker.

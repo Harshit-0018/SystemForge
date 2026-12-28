@@ -1,5 +1,18 @@
-# Distributed Message Queue · HLD brief
+# Distributed Message Queue · Proposed HLD
 
-**Consumer recovery**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Consumer recovery
+
+```mermaid
+flowchart TD
+    I["Consumer group"] --> S["Partition leader"]
+    S --> D[("Replicated log")]
+    S --> W["Offset store"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · A crash before committing causes redelivery. Consumers must tolerate processing a message twice.
+
+**Expected behavior** · Restart a consumer before committing its offset. Redeliver the uncommitted message.

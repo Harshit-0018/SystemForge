@@ -1,7 +1,24 @@
-# Distributed Message Queue · LLD brief
+# Distributed Message Queue · Proposed LLD
 
-Explore the boundary between `Partition` and `ConsumerOffset`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-What happens after a crash before acknowledgement?
+## What happens after a crash before acknowledgement?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+Read from the next uncommitted offset. Advance it only after processing a contiguous batch.
+
+```mermaid
+classDiagram
+    class Broker {
+        +poll()
+    }
+    class Partition {
+        +read()
+    }
+    class ConsumerOffset {
+        +commit()
+    }
+    Broker --> Partition : uses
+    Broker --> ConsumerOffset : uses
+```
+
+**Acceptance check** · Restart a consumer before committing its offset. Redeliver the uncommitted message.

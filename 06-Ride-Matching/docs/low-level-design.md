@@ -1,7 +1,24 @@
-# Ride Matching · LLD brief
+# Ride Matching · Proposed LLD
 
-Explore the boundary between `Driver` and `RideOffer`. Which one owns the state needed to answer the following question?
+[Overview](../README.md) · [Requirements](requirements.md) · [HLD](high-level-design.md)
 
-Can two riders claim the same driver?
+## Can two riders claim the same driver?
 
-Walk through the [acceptance scenario](requirements.md) before committing to an interface. Record the invariant, who enforces it and the cost of the main operation.
+A pending offer can become accepted only if its driver is still available. Commit both changes together.
+
+```mermaid
+classDiagram
+    class MatchService {
+        +accept()
+    }
+    class RideOffer {
+        +claim()
+    }
+    class Driver {
+        +assign()
+    }
+    MatchService --> RideOffer : uses
+    MatchService --> Driver : uses
+```
+
+**Acceptance check** · Accept two offers concurrently for one driver. Only one assignment may succeed.

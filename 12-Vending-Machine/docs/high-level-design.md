@@ -1,5 +1,18 @@
-# Vending Machine · HLD brief
+# Vending Machine · Proposed HLD
 
-**Inventory reconciliation**
+[Overview](../README.md) · [Requirements](requirements.md) · [LLD](low-level-design.md)
 
-Start with the [single-process scenario](requirements.md). Identify the authoritative state and sketch the smallest deployment that preserves the rule. Describe what could break if a second process handled the same input. Document the trade-off before adding infrastructure.
+## Inventory reconciliation
+
+```mermaid
+flowchart TD
+    I["Customer panel"] --> S["Local state machine"]
+    S --> D[("Vend journal")]
+    S --> W["Dispenser and coin unit"]
+```
+
+Arrows show dependencies. These components can share one process for the first exercise.
+
+**Failure to test** · After power loss, reconcile the recorded refund with the coin unit before retrying. Keep physical stock unchanged on cancellation.
+
+**Expected behavior** · Cancel a funded selection before dispensing. Refund once and keep stock unchanged.
