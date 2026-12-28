@@ -1,21 +1,27 @@
-# Parking Lot · Two cars request one spot
+# Two gates, one car spot
 
-[Object model](../docs/low-level-design.md) · [Architecture](../docs/high-level-design.md)
+[Run the scenario](../README.md) · [See the race tests](../tests/parking_test.cpp)
 
 ```mermaid
 sequenceDiagram
-    actor U as Caller
-    participant C as ParkingService
-    participant A as Spot
-    participant B as ParkingTicket
-    U->>C: Two cars request one spot
-    C->>A: Claim spot P7 for car A
-    A-->>C: Claim succeeds
-    C->>B: Issue ticket T1
-    B-->>C: T1 linked to P7
-    C-->>U: Reject the second claim on P7
+    participant N as North gate
+    participant L as ParkingService
+    participant S as South gate
+    participant W as West exit
+    N->>L: Admit car A
+    L->>L: Lock, select P7, store ticket, unlock
+    L-->>N: Ticket 1
+    S->>L: Admit car B
+    L-->>S: No compatible spot
+    W->>L: Exit ticket 1 after 61 minutes
+    alt Amount differs from INR 60
+        L-->>W: Reject and retain P7
+    else Exact payment
+        L->>L: Copy receipt and clear P7 under lock
+        L-->>W: Receipt
+        S->>L: Retry car B
+        L-->>S: Ticket 2 for P7
+    end
 ```
 
-Choose a compatible spot, then claim it and issue one ticket atomically. Closing the ticket releases that same spot.
-
-Two gates may show the same last space. A conditional write selects the winner. Refresh the losing gate before retrying.
+A wins in the deterministic demo. In the concurrent test, the winner depends on scheduling. The invariant is exactly one active ticket for P7.

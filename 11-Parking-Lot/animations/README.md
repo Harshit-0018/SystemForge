@@ -1,5 +1,5 @@
-# Parking Lot replay storyboard
+# Reading the demo replay
 
-Issue two concurrent requests for one spot. Produce only one active ticket.
+![Five calls in the parking demo and their outcomes](scenario.svg)
 
-Show the initial state, pause at the decision and highlight the affected values. Link each frame to the [implementation](../src/) once it exists.
+The SVG highlights excerpts from [main.cpp](../src/main.cpp) alongside output from `make demo`. The program obtains the amount due from `quote` before paying. The replay is a fixed illustration and must be refreshed if the example changes. With reduced motion, all five rows remain visible.

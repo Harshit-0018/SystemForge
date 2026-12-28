@@ -4,9 +4,17 @@ I'm Harshit, and I'm learning system design with a focus on low-level design (LL
 
 I want to understand what happens between a requirement and a working system. If two people try to book the same seat, which object decides who gets it? What changes when the requests reach two different servers? Each project starts with a question like that and connects the class design to the wider architecture.
 
-[My Plans](#my-plans) · [Project map](#project-map) · [Exchange walkthrough](#one-order-two-design-questions) · [Contributing](CONTRIBUTING.md)
+[Run Parking Lot](11-Parking-Lot/#run-locally) · [My Plans](#my-plans) · [Project map](#project-map) · [Exchange walkthrough](#one-order-two-design-questions) · [Contributing](CONTRIBUTING.md)
 
-> **Design phase** · All 20 projects have proposed object models and architectures. The animations illustrate expected behavior. Code, automated tests and live execution traces are planned.
+## First implementation · Parking Lot
+
+[Parking Lot](11-Parking-Lot/) is the first of 20 projects with runnable C++20 code. Nine tests cover the design, including eight gates competing for one spot. The other 19 projects are design studies.
+
+![Parking demo with code and output showing two cars competing for P7](11-Parking-Lot/animations/scenario.svg)
+
+[Run the demo](11-Parking-Lot/#run-locally) · [Read the C++](11-Parking-Lot/src/parking.hpp) · [Review the tests](11-Parking-Lot/tests/parking_test.cpp)
+
+The parking replay follows a recorded example. The other animations illustrate proposed behavior.
 
 ## My Plans
 
@@ -14,7 +22,7 @@ I'm learning system design through Striver's TUF+, and right now I'm spending mo
 
 For example, when I study the State pattern, I'll try it in the [vending machine](12-Vending-Machine/). What should happen if someone presses cancel twice after paying ₹20? I'll write a test for that case and compare the design with a simpler version that uses conditionals. I want to be able to explain which version I'd keep and why.
 
-- **Build one project at a time.** I'll turn the design sketches into working C++ implementations, starting with the [stock exchange matching engine](01-Stock-Exchange/).
+- **Build one project at a time.** I started with the [Parking Lot](11-Parking-Lot/) to practice object ownership, pricing strategies and concurrency. I'll build up to the [stock exchange matching engine](01-Stock-Exchange/).
 - **Connect LLD to HLD.** Once the engine works locally, I'll explore how to preserve order priority when requests arrive through different servers.
 - **Share what I learn.** I'll document mistakes and design changes in public. Eventually, I want anyone to be able to step through a real execution, see which objects changed and jump to the code behind each step.
 
@@ -115,7 +123,7 @@ Start with Level 1 for class design. The folder numbers stay fixed as the learni
 
 | Project | Object interaction | Design views |
 |---|---|---|
-| [Parking Lot](11-Parking-Lot/) | [Two cars request one spot](11-Parking-Lot/diagrams/) | [LLD](11-Parking-Lot/docs/low-level-design.md) · [HLD](11-Parking-Lot/docs/high-level-design.md) |
+| [Parking Lot](11-Parking-Lot/) · [C++20](11-Parking-Lot/src/) | [Two cars request one spot](11-Parking-Lot/diagrams/) | [LLD](11-Parking-Lot/docs/low-level-design.md) · [HLD](11-Parking-Lot/docs/high-level-design.md) |
 | [Elevator System](03-Elevator-System/) | [Car A enters maintenance](03-Elevator-System/diagrams/) | [LLD](03-Elevator-System/docs/low-level-design.md) · [HLD](03-Elevator-System/docs/high-level-design.md) |
 | [Vending Machine](12-Vending-Machine/) | [Cancel a funded selection](12-Vending-Machine/diagrams/) | [LLD](12-Vending-Machine/docs/low-level-design.md) · [HLD](12-Vending-Machine/docs/high-level-design.md) |
 | [Library Management](13-Library-Management/) | [Check out copy C1](13-Library-Management/diagrams/) | [LLD](13-Library-Management/docs/low-level-design.md) · [HLD](13-Library-Management/docs/high-level-design.md) |
@@ -126,24 +134,37 @@ Start with Level 1 for class design. The folder numbers stay fixed as the learni
 
 #### Parking Lot
 
-![One spot → Two arrivals → A gets P7 → B waits](11-Parking-Lot/animations/scenario.svg)
-
-Issue two concurrent requests for one spot. Produce only one active ticket.
+The service checks for duplicate plates and assigns the bay under one lock. [Follow both gates](11-Parking-Lot/diagrams/) or [run the concurrency tests](11-Parking-Lot/tests/parking_test.cpp).
 
 ```mermaid
 classDiagram
     class ParkingService {
         +admit()
+        +available()
+        +quote()
+        +pay_and_exit()
+    }
+    class Bay {
+        active
     }
     class Spot {
-        +claim()
+        floor
+        id
+        size
     }
     class ParkingTicket {
-        +close()
+        id
+        plate
+        vehicle
+        entered
+        entry_gate
     }
-    ParkingService --> Spot : reserves
-    ParkingService --> ParkingTicket : uses
-    ParkingTicket --> Spot : identifies
+    ParkingService "1" *-- "*" Bay
+    Bay *-- Spot
+    Bay "1" *-- "0..1" ParkingTicket
+    ParkingService ..> HourlyRate : calculates fee
+    ParkingService ..> Receipt : returns
+    Receipt *-- ParkingTicket : snapshot
 ```
 
 #### Elevator System
@@ -283,7 +304,7 @@ I want readers to be able to pause an animation, see the state change and jump t
 
 ## Inside a project
 
-Each project has a design brief, a **docs** folder for requirements and decisions, **diagrams** for interactions, and **animations** for planned replays. **src**, **tests** and **benchmarks** reserve space for the implementation and its evidence.
+Each project has a design brief, a **docs** folder for requirements and decisions, **diagrams** for interactions, and **animations** for planned replays. Look in **src** and **tests** for working examples as they are added. **benchmarks** is reserved for future measurements.
 
 Across projects I'll keep [design patterns](design-patterns/), [system design concepts](system-design-concepts/), [shared tools](shared/), and [visual assets](assets/) in one place. See the [design review checklist](docs/review.md) for how I'll evaluate each project.
 
